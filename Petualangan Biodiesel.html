@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Petualangan Biodiesel</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#7a4560;--bg:#fff1e4;--card:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#3b2833;--card:#54394a;--ink:#ffe6ef}}
+:root[data-theme=dark]{--bg:#3b2833;--card:#54394a;--ink:#ffe6ef}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:'Baloo 2','Trebuchet MS',system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px;box-sizing:border-box}
+h1{margin:0;font-size:1.6rem;font-weight:800}
+svg{width:100%;max-width:900px;height:auto;border-radius:28px;border:5px solid #7a4560;background:#d9f4e8;display:block}
+.row{display:flex;gap:10px;align-items:center;width:100%;max-width:900px}
+#say{flex:1;background:var(--card);border:3px solid #7a4560;border-radius:20px;padding:8px 16px;font-weight:600;font-size:1.05rem;min-height:1.6em}
+button{font:inherit;font-weight:800;background:#ff7eb6;color:#fff;border:3px solid #7a4560;border-radius:20px;padding:8px 18px;cursor:pointer}
+button:focus-visible,.bt:focus-visible,#burner:focus-visible{outline:4px solid #3ecfd0;outline-offset:3px}
+.bt,#burner{cursor:pointer}
+.bt{transform-box:fill-box;transform-origin:50% 100%}
+.bt:hover{animation:wig .5s}
+@keyframes wig{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+#eyes{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.cloud{animation:drift 22s linear infinite alternate}
+@keyframes drift{to{transform:translateX(50px)}}
+#flame{display:none;transform-box:fill-box;transform-origin:50% 100%;animation:fl .25s infinite alternate}
+@keyframes fl{to{transform:scale(.9,1.12)}}
+#stream{stroke-dasharray:6 5;animation:dash .3s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-11}}
+#bub circle,#steam circle{opacity:0}
+#bub.on circle{animation:rise 1.1s linear infinite}
+#steam.on circle{animation:puff 1.6s linear infinite}
+@keyframes rise{from{opacity:.9}to{transform:translateY(calc(-1*var(--h)));opacity:0}}
+@keyframes puff{from{opacity:.8}to{transform:translateY(-46px) scale(1.8);opacity:0}}
+.star{transform-box:fill-box;transform-origin:center;animation:pop 1s forwards}
+@keyframes pop{0%{transform:scale(0) rotate(0)}40%{transform:scale(1.4) rotate(60deg)}100%{transform:scale(0) rotate(140deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.cloud,#eyes,#flame{animation:none}}
+
+.hud{display:flex;gap:10px;align-items:center;width:100%;max-width:900px;flex-wrap:wrap}
+.hud b{font-size:1.2rem;font-weight:800}#stars{font-weight:800}
+#obj{flex:1;min-width:200px;background:var(--card);border:3px solid #7a4560;border-radius:16px;padding:4px 12px;font-weight:600;font-size:.92rem}
+.wrap{position:relative;width:100%;max-width:900px}
+#title{position:absolute;inset:0;border-radius:24px;background:rgba(255,226,236,.95);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;color:#7a4560}
+#title h2{margin:0;font-size:clamp(1.5rem,6vw,2.7rem);font-weight:800}
+#box{width:100%;max-width:900px;background:var(--card);border:4px solid #7a4560;border-radius:24px;padding:12px 16px;box-sizing:border-box;min-height:150px}
+#who{display:inline-block;background:#ff7eb6;color:#fff;font-weight:800;border-radius:12px;padding:0 12px}
+#txt{font-size:1.05rem;line-height:1.5;margin:6px 0 8px}
+#hint{font-size:.9rem;margin:6px 0 0;min-height:1.2em;color:#1f8a8a}
+.opts,.grid{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.opt{background:#fff;color:#7a4560;border:3px solid #7a4560;border-radius:16px;padding:6px 14px;font-weight:600;text-align:left}
+.opt.sel{background:#ffd93d}.opt.ok{background:#b8f2c8}.opt.no{background:#ffc0c0}
+.card{background:#fff7d6;color:#7a4560;border:3px solid #7a4560;border-radius:16px;padding:8px 12px;margin:6px 0;font-size:.95rem}
+.cmp{width:100%;border-collapse:collapse;font-size:.85rem;margin:6px 0}.cmp td,.cmp th{border:2px solid #7a4560;padding:4px 8px;text-align:left;vertical-align:top;color:#7a4560;background:#fff}.cmp th{background:#ffd1dc}
+.gauge{position:relative;height:28px;border-radius:14px;border:3px solid #7a4560;background:linear-gradient(90deg,#5cc8ff 60%,#7be495 60% 70%,#ff7eb6 70%);margin:12px 0}
+.gauge i{position:absolute;top:-8px;width:6px;height:38px;background:#7a4560;border-radius:3px;left:0}
+.bar{height:22px;border:3px solid #7a4560;border-radius:12px;background:#fff;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;width:0;background:#ff7eb6}
+.sw{height:34px;border-radius:12px;border:3px solid #7a4560;margin:6px 0}
+.hz{cursor:pointer}.hz:hover{filter:brightness(1.08)}.hz:focus-visible{outline:4px solid #3ecfd0;outline-offset:3px}
+.cert{text-align:center;border:5px dashed #ff7eb6;border-radius:20px;padding:14px;background:#fff7d6;color:#7a4560;margin:6px 0}
+#box button:disabled,#title button:disabled{opacity:.5}
+#nm{font:inherit;font-weight:600;font-size:1.1rem;text-align:center;border:3px solid #7a4560;border-radius:16px;padding:8px 14px;width:min(260px,80%);color:#7a4560;background:#fff}
+</style></head><body>
+<div class="hud"><b id="bab">Petualangan Biodiesel</b><span id="stars">⭐ 0</span><div id="obj">Misi: buat karaktermu dan mulai petualangan.</div></div>
+<div class="wrap"><svg viewBox="0 0 800 460" role="img" aria-label="Laboratorium kartun dengan ilmuwan chibi">
+<defs><clipPath id="vin"><path d="M528,300V388Q528,397 537,397H603Q612,397 612,388V300Z"/></clipPath><clipPath id="gin"><path d="M-14,-38V-6Q-14,-1 -9,-1H9Q14,-1 14,-6V-38Z"/></clipPath>
+<pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="13" cy="13" r="4" fill="#fff" opacity=".55"/></pattern>
+<clipPath id="inner"><path d="M633,332 L633,366 Q633,372 639,372 L661,372 Q667,372 667,366 L667,332Z"/></clipPath>
+</defs>
+<g stroke="#7a4560" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+<!-- room -->
+<rect x="0" y="0" width="800" height="365" fill="#d9f4e8" stroke="none"/>
+<rect x="0" y="290" width="800" height="75" fill="#bfe9d6" stroke="none"/><rect x="0" y="290" width="800" height="75" fill="url(#dots)" stroke="none"/>
+<rect x="0" y="365" width="800" height="95" fill="#ffe2b5" stroke="none"/>
+<path d="M0,395H800M0,430H800M120,365V395M300,365V395M500,365V395M700,365V395M60,395V430M240,395V430M420,395V430M610,395V430M760,395V430" stroke="#f3c48a" stroke-width="2.5" fill="none"/>
+<rect x="-5" y="357" width="810" height="10" fill="#ffb6c8"/>
+<!-- banner -->
+<path d="M50,30Q150,62 250,30" fill="none"/>
+<rect x="60" y="48" width="180" height="54" rx="16" fill="#ff8fb1"/>
+<text x="150" y="86" text-anchor="middle" font-size="25" font-weight="800" fill="#fff" stroke="none">Lab Biodiesel</text>
+<!-- window -->
+<rect x="330" y="50" width="140" height="125" rx="18" fill="#bfe8ff"/>
+<g stroke="none"><g class="cloud"><ellipse cx="400" cy="130" rx="24" ry="11" fill="#fff"/><ellipse cx="384" cy="124" rx="12" ry="9" fill="#fff"/><ellipse cx="414" cy="122" rx="13" ry="10" fill="#fff"/></g>
+<circle cx="440" cy="88" r="18" fill="#ffd23f"/><circle cx="434" cy="86" r="2.3" fill="#7a4560"/><circle cx="446" cy="86" r="2.3" fill="#7a4560"/></g>
+<path d="M436,95Q440,100 444,95" fill="none" stroke-width="2.5"/>
+<rect x="330" y="50" width="140" height="125" rx="18" fill="none"/><path d="M400,50V175M330,112H470" fill="none"/>
+<path d="M322,44H478V64Q450,78 400,64Q350,78 322,64Z" fill="#ff8fb1"/>
+<!-- chalkboard -->
+<rect x="545" y="42" width="215" height="118" rx="14" fill="#7ec8b0"/><rect x="545" y="42" width="215" height="118" rx="14" fill="none" stroke="#f2b27a" stroke-width="8"/>
+<text x="652" y="92" text-anchor="middle" font-size="30" font-weight="800" fill="#fff" stroke="none">Biodiesel</text>
+<g fill="none" stroke="#fff" stroke-width="2.5"><ellipse cx="652" cy="128" rx="30" ry="10"/><ellipse cx="652" cy="128" rx="30" ry="10" transform="rotate(60 652 128)"/><ellipse cx="652" cy="128" rx="30" ry="10" transform="rotate(-60 652 128)"/></g><circle cx="652" cy="128" r="5" fill="#ffd23f" stroke="none"/>
+<!-- shelf -->
+<rect x="540" y="215" width="230" height="10" rx="5" fill="#f2b27a"/><g id="jars"></g>
+<!-- tables -->
+<rect x="42" y="416" width="280" height="38" rx="8" fill="#ffb6c8"/><circle cx="110" cy="435" r="5" fill="#fff"/><circle cx="250" cy="435" r="5" fill="#fff"/>
+<rect x="30" y="400" width="304" height="18" rx="9" fill="#ffd1dc"/>
+<rect x="372" y="416" width="410" height="42" rx="8" fill="#b9a5ff"/><path d="M510,416V458M650,416V458" fill="none"/><circle cx="500" cy="438" r="5" fill="#fff"/><circle cx="520" cy="438" r="5" fill="#fff"/><circle cx="640" cy="438" r="5" fill="#fff"/><circle cx="660" cy="438" r="5" fill="#fff"/>
+<rect x="360" y="400" width="432" height="18" rx="9" fill="#d6c8ff"/>
+<g id="bottles"></g>
+<!-- plant -->
+<g transform="translate(745 400)"><ellipse cx="-10" cy="-48" rx="9" ry="20" fill="#7be495" transform="rotate(-25 -10 -48)"/><ellipse cx="12" cy="-50" rx="9" ry="20" fill="#7be495" transform="rotate(25 12 -50)"/><ellipse cx="0" cy="-54" rx="9" ry="22" fill="#9af0b0"/><path d="M-20,-30H20L14,0H-14Z" fill="#ffa8a0"/><circle cx="-5" cy="-16" r="2" fill="#7a4560" stroke="none"/><circle cx="5" cy="-16" r="2" fill="#7a4560" stroke="none"/></g>
+<!-- vessel -->
+<rect id="plate" x="520" y="391" width="100" height="10" rx="5" fill="#b9a5ff"/>
+<g clip-path="url(#vin)" stroke="none"><g id="layers"></g></g>
+<path d="M522,300L527,306V388Q527,398 537,398H603Q613,398 613,388V306L618,300" fill="#fff" fill-opacity=".3"/>
+<path d="M527,330H538M527,355H538M527,380H538" fill="none" stroke-width="2.5"/>
+<text id="tmp" x="570" y="286" text-anchor="middle" font-size="19" font-weight="800" fill="#ff6b6b" stroke="none"></text>
+<g id="gm" style="display:none" transform="translate(420 400)"><g clip-path="url(#gin)" stroke="none"><rect id="gmL" x="-15" y="-1" width="30" height="0" fill="#cfeaff"/></g><g id="spk" stroke="none" fill="#fff"></g><path d="M-18,-40L-14,-37V-6Q-14,0 -8,0H8Q14,0 14,-6V-37L18,-40" fill="#fff" fill-opacity=".3"/><text y="-47" text-anchor="middle" font-size="12" font-weight="800" fill="#7a4560" stroke="none">Metoksida</text></g>
+<g id="pourer" opacity="0"></g><line id="stream" x1="570" y1="264" x2="570" y2="397" stroke="#ff7eb6" stroke-width="4" style="display:none"/>
+<!-- hazards -->
+<g class="hz" id="hz1" tabindex="0" role="button" aria-label="Tumpahan di lantai"><ellipse cx="400" cy="440" rx="44" ry="10" fill="#9fd8ff"/><ellipse cx="388" cy="437" rx="10" ry="3" fill="#fff" stroke="none" opacity=".7"/></g>
+<g class="hz" id="hz2" tabindex="0" role="button" aria-label="Makanan dan minuman" transform="translate(700 400)"><path d="M-12,-26H12L9,0H-9Z" fill="#ffd23f"/><rect x="-14" y="-31" width="28" height="6" rx="3" fill="#ff7eb6"/><path d="M4,-31L10,-44" fill="none"/><circle cx="26" cy="-8" r="8" fill="#e8b27a"/><circle cx="23" cy="-10" r="1.5" fill="#7a4560" stroke="none"/><circle cx="29" cy="-6" r="1.5" fill="#7a4560" stroke="none"/></g>
+<g class="hz" id="hz3" tabindex="0" role="button" aria-label="Api terbuka dekat metanol" transform="translate(305 400)"><rect x="-11" y="-17" width="22" height="17" rx="6" fill="#e8f6ff"/><path d="M0,-18Q-8,-27 0,-38Q8,-27 0,-18Z" fill="#ff9f43"/><path d="M0,-19Q-3,-25 0,-30Q3,-25 0,-19Z" fill="#ffe066" stroke="none"/></g>
+<!-- Mimi -->
+<g id="mimi" transform="translate(360 425)"><g id="flip">
+<ellipse cx="0" cy="2" rx="28" ry="6" fill="#7a4560" opacity=".15" stroke="none"/>
+<g id="bob">
+<g id="legL"><ellipse cx="-9" cy="-5" rx="10" ry="7" fill="#ff7eb6"/></g><g id="legR"><ellipse cx="9" cy="-5" rx="10" ry="7" fill="#ff7eb6"/></g>
+<g id="armL" transform="translate(-17 -44)"><path d="M0,0L-9,16" stroke="#ffe5d2" stroke-width="9"/><circle cx="-9" cy="16" r="5.5" fill="#ffe5d2"/></g>
+<path id="coat" d="M-22,-13Q-26,-48 -12,-56H12Q26,-48 22,-13Q0,-8 -22,-13Z" fill="#ffc2d6"/>
+<path d="M-10,-56L0,-42L10,-56Z" fill="#ff7eb6"/><circle cx="0" cy="-30" r="2.3" fill="#ff7eb6" stroke="none"/><circle cx="0" cy="-21" r="2.3" fill="#ff7eb6" stroke="none"/>
+<g id="armR" transform="translate(17 -44)"><path d="M0,0L9,16" stroke="#ffe5d2" stroke-width="9"/><circle cx="9" cy="16" r="5.5" fill="#ffe5d2"/><g id="held" transform="translate(9 16)"></g></g>
+<circle cx="0" cy="-122" r="14" fill="#8a5a44"/>
+<circle cx="0" cy="-80" r="36" fill="#ffe5d2"/>
+<path d="M-36,-84Q-38,-122 0,-120Q38,-122 36,-84Q24,-102 0,-100Q-24,-102 -36,-84Z" fill="#8a5a44"/>
+<g id="gog"><path d="M-35,-98Q0,-110 35,-98" fill="none" stroke="#3ecfd0" stroke-width="8"/><circle cx="-13" cy="-104" r="9" fill="#c6f6f4"/><circle cx="13" cy="-104" r="9" fill="#c6f6f4"/></g>
+<g id="eyes" stroke="none"><ellipse cx="-13" cy="-78" rx="6" ry="8.5" fill="#4a2c3a"/><ellipse cx="13" cy="-78" rx="6" ry="8.5" fill="#4a2c3a"/><circle cx="-15" cy="-82" r="2.6" fill="#fff"/><circle cx="11" cy="-82" r="2.6" fill="#fff"/><circle cx="-11" cy="-75" r="1.3" fill="#fff"/><circle cx="15" cy="-75" r="1.3" fill="#fff"/></g>
+<ellipse cx="-25" cy="-67" rx="7" ry="4.5" fill="#ff8fb1" opacity=".55" stroke="none"/><ellipse cx="25" cy="-67" rx="7" ry="4.5" fill="#ff8fb1" opacity=".55" stroke="none"/>
+<path id="mouth" d="M-5,-66Q0,-61 5,-66" fill="none" stroke-width="2.8"/><path id="mask" d="M-18,-73Q0,-63 18,-73L15,-55Q0,-47 -15,-55Z" fill="#bfe9ff" style="display:none"/>
+</g></g></g>
+<foreignObject id="bubf" x="8" y="185" width="230" height="72" style="display:none"><div xmlns="http://www.w3.org/1999/xhtml" style="display:flex;height:100%;align-items:flex-end;justify-content:center"><div id="bubt" style="background:#fff;color:#7a4560;border:3px solid #7a4560;border-radius:16px;padding:4px 10px;font:600 13px/1.25 Baloo 2,Trebuchet MS,sans-serif;max-width:210px;text-align:center"></div></div></foreignObject>
+</g></svg><div id="title"><div style="font-size:2.6rem">🧪🌻🚌</div><h2>Petualangan Biodiesel</h2><p style="margin:0;max-width:36ch;font-weight:600">Buat karaktermu! Masukkan namamu, lalu bantu mengubah minyak jelantah menjadi bahan bakar terbarukan bersama Bu Nurul.</p><label for="nm" style="font-weight:800">Nama pemain</label><input id="nm" maxlength="14" autocomplete="off" placeholder="Ketik namamu di sini"><button id="go" disabled>Mulai Petualangan</button></div></div>
+<div id="box"><span id="who">Bu Nurul</span><p id="hint"></p><p id="txt" aria-live="polite"></p><div id="ui"></div></div>
+<script>
+const $=q=>document.querySelector(q),INK='#7a4560';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const flask=(c,s=1)=>`<g transform="scale(${s})"><path d="M-6,-30H6V-16L15,0H-15L-6,-16Z" fill="#fff" fill-opacity=".55" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M-9.5,-9L-13,-1.5H13L9.5,-9Z" fill="${c}"/><rect x="-7" y="-36" width="14" height="7" rx="3" fill="#e8b27a" stroke="${INK}" stroke-width="2.2"/><circle cx="-4" cy="-4.5" r="1.4" fill="${INK}"/><circle cx="4" cy="-4.5" r="1.4" fill="${INK}"/></g>`;
+const jar=s=>`<g transform="scale(${s})"><rect x="-14" y="-26" width="28" height="26" rx="7" fill="#fff" stroke="${INK}" stroke-width="2.5"/><rect x="-16" y="-33" width="32" height="9" rx="4" fill="#ff7eb6" stroke="${INK}" stroke-width="2.5"/><circle cx="-5" cy="-12" r="1.6" fill="${INK}"/><circle cx="5" cy="-12" r="1.6" fill="${INK}"/><path d="M-3,-7Q0,-4 3,-7" fill="none" stroke="${INK}" stroke-width="1.8"/></g>`;
+const IT=[
+{n:'Minyak jelantah',c:'#e8a33d',d:'Minyak goreng bekas pakai. Mengandung trigliserida sebagai bahan baku biodiesel. Saring dulu agar sisa gorengan tidak ikut bereaksi.'},
+{n:'Metanol',c:'#a8dcff',d:'Alkohol bening sebagai pereaksi. BERBAHAYA: sangat mudah terbakar, uapnya beracun, dan dapat terserap lewat kulit.'},
+{n:'KOH',c:'#fff',d:'Kalium hidroksida berbentuk serpihan putih, berfungsi sebagai katalis. BERBAHAYA: korosif, melukai kulit dan mata, serta menyerap uap air dari udara.'}];
+const item=i=>i<2?flask(IT[i].c,1.3):jar(1.3);
+const bx=[70,150,230],FLOOR=425,SPOT=478;
+IT.forEach((t,i)=>{$('#bottles').insertAdjacentHTML('beforeend',`<g transform="translate(${bx[i]} 400)"><g class="bt" id="b${i}" tabindex="0" role="button" aria-label="${t.n}">${item(i)}<rect x="-24" y="-52" width="48" height="56" fill="transparent"/></g><text y="13" text-anchor="middle" font-size="11" font-weight="800" fill="${INK}" stroke="none">${t.n}</text></g>`);
+ const b=$('#b'+i),show=()=>$('#hint').textContent='ℹ️ '+t.n+': '+t.d;b.onclick=show;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show()}}});
+['#e8a33d','#5cc8ff','#ffd93d'].forEach((c,i)=>$('#jars').insertAdjacentHTML('beforeend',`<g transform="translate(${575+i*70} 215)">${flask(c,.8)}</g>`));
+const mimi=$('#mimi'),flip=$('#flip'),bob=$('#bob'),armR=$('#armR'),armL=$('#armL'),held=$('#held'),legL=$('#legL'),legR=$('#legR');
+const npc=mimi.cloneNode(true);npc.innerHTML=npc.innerHTML.replace(/#8a5a44/g,'#b7b2c9').replace(/#ffc2d6/g,'#fff');
+npc.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));npc.setAttribute('transform','translate(715 425)');
+npc.firstElementChild.setAttribute('transform','scale(-1 1)');
+npc.firstElementChild.lastElementChild.insertAdjacentHTML('beforeend','<g fill="none" stroke="#7a4560" stroke-width="2.5"><circle cx="-13" cy="-78" r="10.5"/><circle cx="13" cy="-78" r="10.5"/><path d="M-2.5,-78H2.5"/></g>');
+mimi.before(npc);
+const tag=(id,n,c)=>`<g transform="translate(0 -158)"><rect ${id?'id="ptagr"':'x="-44" width="88"'} y="-12" height="22" rx="11" fill="${c}" stroke="#7a4560" stroke-width="2.5"/><text ${id?'id="ptagt"':''} y="4" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" stroke="none">${n}</text></g>`;
+npc.insertAdjacentHTML('beforeend',tag('','Bu Nurul','#3ecfd0'));
+mimi.insertAdjacentHTML('beforeend',tag(1,'','#ff7eb6'));
+const setName=n=>{const t=$('#ptagt'),k=$('#ptagr');t.textContent=n;const b=t.getBBox();k.setAttribute('x',-b.width/2-10);k.setAttribute('width',b.width+20)};
+let P='';const esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={x:360,y:FLOOR,dir:1,walk:false,arm:0,hrot:0},pts=0,miss=0,w=0;
+const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+const tw=(ms,f)=>new Promise(r=>{const t0=performance.now();(function s(n){const p=Math.min(1,(n-t0)/ms);f(ease(p),p);p<1?requestAnimationFrame(s):r()})(t0)});
+const to=(k,v,ms=300)=>{const a=S[k];return tw(ms,e=>S[k]=a+(v-a)*e)};
+async function walk(x){if(Math.abs(x-S.x)<2)return;S.dir=x>S.x?1:-1;S.walk=true;await to('x',x,Math.abs(x-S.x)*4.5);S.walk=false}
+function frame(t){const k=S.walk,ph=Math.sin(t*.014);
+ mimi.setAttribute('transform',`translate(${S.x} ${S.y})`);flip.setAttribute('transform',`scale(${S.dir} 1)`);
+ bob.setAttribute('transform',`translate(0 ${k?-Math.abs(ph)*5:Math.sin(t*.003)*1.5}) rotate(${k?ph*3:0})`);
+ legL.setAttribute('transform',`translate(0 ${k?-Math.max(0,ph)*6:0})`);legR.setAttribute('transform',`translate(0 ${k?-Math.max(0,-ph)*6:0})`);
+ armR.setAttribute('transform',`translate(17 -44) rotate(${S.arm+(k&&!S.hrot?ph*28:0)})`);armL.setAttribute('transform',`translate(-17 -44) rotate(${k?-ph*28:0})`);
+ held.setAttribute('transform',`translate(9 16) rotate(${S.hrot})`);bf.setAttribute('x',bw===P&&P?Math.max(8,Math.min(562,S.x-115)):560);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+const mood=h=>{$('#mouth').setAttribute('d',h?'M-7,-67Q0,-54 7,-67Z':'M-5,-66Q0,-61 5,-66');$('#mouth').setAttribute('fill',h?'#c2506f':'none')};
+const carry=()=>Promise.all([to('arm',-50,250),to('hrot',50,250)]);
+const rest=()=>Promise.all([to('arm',0,250),to('hrot',0,250)]);
+const cheer=async()=>{mood(1);await to('arm',-130,250);await to('arm',0,250);mood(0)};
+/* ---------- UI ---------- */
+const ui=$('#ui'),who=$('#who'),txt=$('#txt');
+const bf=$('#bubf'),bt=$('#bubt');let bw='';
+const say=(a,t)=>{who.textContent=a;txt.textContent=t;$('#hint').textContent='';bw=a;const f=t.split(/(?<=[.!?])\s/)[0];bt.textContent=f.length>90?f.slice(0,87)+'…':f;bf.style.display=''};
+const hud=(n,t,o)=>{$('#bab').textContent=`Bab ${n}/4: ${t}`;$('#obj').textContent='Misi '+P+': '+o};
+const addp=n=>{pts+=n;$('#stars').textContent='⭐ '+pts};
+const mk=(l,f,c)=>{const b=document.createElement('button');b.textContent=l;if(c)b.className=c;b.onclick=f;return b};
+const btn=l=>new Promise(r=>{ui.innerHTML='';ui.append(mk(l,()=>{ui.innerHTML='';r()}))});
+const talk=(a,t,l='Lanjut ▶')=>{say(a,t);return btn(l)};
+const card=async(a,t,html)=>{say(a,t);ui.innerHTML=html;ui.append(mk('Lanjut ▶',()=>0));await new Promise(r=>ui.lastChild.onclick=r);ui.innerHTML=''};
+function choose(a,q,opts){say(a,q);return new Promise(r=>{ui.innerHTML='';const o=document.createElement('div');o.className='opts';ui.append(o);
+ opts.forEach(x=>o.append(mk(x.t,function(){if(x.ok){this.classList.add('ok');addp(1);o.querySelectorAll('button').forEach(k=>k.disabled=true);say(a,x.fb);ui.append(mk('Lanjut ▶',()=>{ui.innerHTML='';r()}))}else{this.classList.add('no');this.disabled=true;miss++;say(a,x.fb+' Coba pilihan lain!')}},'opt')))})}
+/* ---------- Mini games ---------- */
+function heatGame(){return new Promise(r=>{ui.innerHTML='<div class="gauge"><i id="nd"></i></div><p id="tv" style="margin:0 0 6px"></p>';const g=$('#nd'),tv=$('#tv');let T=28;$('#plate').setAttribute('fill','#ff6b6b');
+ const iv=setInterval(()=>{T=Math.min(75,T+.25);g.style.left=((T-25)/50*100)+'%';tv.textContent=`Suhu: ${T.toFixed(0)} °C`;$('#tmp').textContent=T.toFixed(0)+' °C'},50);
+ ui.append(mk('Angkat dari pemanas!',()=>{clearInterval(iv);$('#plate').setAttribute('fill','#b9a5ff');r(T)}))})}
+function stirGame(gain=8){return new Promise(r=>{ui.innerHTML='<div class="bar"><i id="pb"></i></div>';let p=0;const pb=$('#pb');
+ const iv=setInterval(()=>{p=Math.max(0,p-1.2);pb.style.width=p+'%'},100);
+ ui.append(mk('Aduk terus! 🥄',()=>{p=Math.min(100,p+gain);pb.style.width=p+'%';S.arm=-70+Math.random()*40;if(p>=100){clearInterval(iv);S.arm=0;ui.innerHTML='';r()}}))})}
+/* ---------- Vessel ---------- */
+let L=[];const BIO='#f2b94b';
+const draw=()=>{let y=397,s='';L.forEach(l=>{y-=l.h;s+=`<rect x="526" y="${y}" width="88" height="${l.h}" fill="${l.c}"/>`});$('#layers').innerHTML=s};
+const setGM=(h,c)=>{const e=$('#gmL');e.setAttribute('y',-1-h);e.setAttribute('height',h);if(c)e.setAttribute('fill',c)};
+async function pourIn(c,h){const pz=$('#pourer'),st=$('#stream'),T=a=>pz.setAttribute('transform',`translate(517 253) rotate(${a})`);
+ pz.innerHTML=flask(c,1.5);pz.setAttribute('opacity',1);await tw(450,e=>T(100*e));
+ const l={c,h:0};L.push(l);st.setAttribute('stroke',c);st.style.display='';
+ await tw(1100,e=>{l.h=h*e;draw();st.setAttribute('y2',397-L.reduce((s,x)=>s+x.h,0))});
+ st.style.display='none';await tw(350,e=>T(100*(1-e)));pz.setAttribute('opacity',0)}
+async function fetchItem(i){await walk(bx[i]);$('#b'+i).style.opacity=0;held.innerHTML=`<g transform="translate(0 8)">${item(i)}</g>`;await carry();await walk(SPOT);S.dir=1}
+async function release(i){held.innerHTML='';$('#b'+i).style.opacity=1;await rest();await cheer()}
+/* ---------- Hazards ---------- */
+const HZ=[{id:'hz1',x:380,t:'Tumpahan cairan di lantai',d:'Lantai licin bisa membuat orang terpeleset, dan cairannya mungkin berbahaya. Beri tanda peringatan, lalu bersihkan dengan bahan penyerap sesuai prosedur.'},
+{id:'hz2',x:665,t:'Makanan dan minuman di area kerja',d:'Dilarang makan dan minum di laboratorium. Bahan kimia bisa tercampur ke makanan lalu tertelan.'},
+{id:'hz3',x:345,t:'Api terbuka dekat metanol',d:'Metanol sangat mudah terbakar dan uapnya bisa tersulut dari jarak jauh. Jauhkan dari api; gunakan pemanas listrik.'}];
+let hzOn=false,hzBusy=false,hzN=0,hzRes=null;
+HZ.forEach(h=>{const e=$('#'+h.id);const go=async()=>{if(!hzOn){$('#hint').textContent='Benda ini kita periksa nanti bersama-sama.';return}
+ if(hzBusy||h.done)return;hzBusy=true;h.done=1;await walk(h.x);mood(1);await talk('Bu Nurul',`Betul, ${P}! ${h.t}. ${h.d}`);mood(0);e.style.display='none';addp(2);hzN++;hzBusy=false;
+ if(hzN<3)say(P,`Masih ada bahaya lain! Ketemu ${hzN} dari 3. Klik benda yang berbahaya.`);else hzRes()};
+ e.onclick=go;e.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go()}}});
+/* ---------- Bab 1 ---------- */
+const APD=[['🥼 Jas laboratorium',1,'Melindungi kulit dan pakaian dari percikan bahan kimia.'],['🥽 Kacamata pelindung',1,'Melindungi mata dari percikan KOH dan uap metanol.'],['🧤 Sarung tangan tahan kimia',1,'KOH bersifat korosif dan metanol bisa terserap lewat kulit.'],['😷 Masker',1,'Mengurangi uap metanol yang terhirup.'],['👟 Sepatu tertutup',1,'Melindungi kaki dari tumpahan dan pecahan kaca.'],['🩴 Sandal jepit',0,'Kaki terbuka, sehingga mudah terkena tumpahan bahan kimia.'],['🎧 Headphone',0,'Menutup telinga sehingga peringatan bahaya tidak terdengar.']];
+function apdGame(){return new Promise(r=>{ui.innerHTML='';const o=document.createElement('div');o.className='opts';ui.append(o);const sel=new Set();
+ APD.forEach((a,i)=>o.append(mk(a[0],function(){sel.has(i)?sel.delete(i):sel.add(i);this.classList.toggle('sel');$('#hint').textContent='ℹ️ '+a[0].slice(3)+': '+a[2]},'opt')));
+ ui.append(mk('Periksa APD',()=>{const bad=APD.filter((a,i)=>a[1]!=sel.has(i));if(!bad.length){r()}else{miss++;say('Bu Nurul','Belum tepat. Periksa lagi: '+bad.map(a=>a[0].slice(3)).join(', ')+'. Ingat, pilih hanya perlengkapan yang melindungi tubuh!')}}))})}
+async function bab1(){
+ hud(1,'Keselamatan Kerja (K3)','Kenakan APD yang benar dan temukan 3 sumber bahaya.');
+ await walk(480);await talk('Bu Nurul',`Selamat datang, ${P}! Hari ini kita akan belajar membuat biodiesel bersama Bu Nurul!`);await talk('Bu Nurul','Aku akan mendampingimu di Laboratorium Energi Terbarukan ini, mulai dari bahan, reaksi, sampai pengujian.');
+ await talk('Bu Nurul','Tapi ingat: keselamatan nomor satu. K3 artinya Keselamatan dan Kesehatan Kerja. Bahan yang kita pakai, yaitu metanol dan KOH, berbahaya jika ditangani sembarangan.');
+ await talk(P,'Aku siap, Bu Nurul! Aku akan selalu mengutamakan keselamatan.');
+ say('Bu Nurul',`Pilih perlengkapan yang harus dipakai ${P} (klik untuk membaca fungsinya), lalu tekan “Periksa APD”.`);await apdGame();
+ $('#coat').setAttribute('fill','#fff');$('#gog').setAttribute('transform','translate(0 26)');$('#mask').style.display='';document.querySelectorAll('#armR circle[r="5.5"],#armL circle[r="5.5"]').forEach(c=>c.setAttribute('fill','#5cc8ff'));addp(3);await cheer();
+ await talk('Bu Nurul','Sempurna! Jas lab, kacamata, sarung tangan, masker, dan sepatu tertutup. Rambut panjang juga harus diikat.');
+ hzOn=true;say('Bu Nurul','Sekarang periksa laboratorium. Ada 3 sumber bahaya yang harus dibereskan. Klik benda yang menurutmu berbahaya!');
+ await new Promise(r=>hzRes=r);hzOn=false;
+ await talk('Bu Nurul','Hebat! Ingat juga letak kotak P3K, alat pemadam api ringan (APAR), dan pencuci mata darurat. Jika terkena percikan bahan kimia, bilas dengan air mengalir minimal 15 menit dan segera lapor.');
+}
+/* ---------- Bab 2 ---------- */
+const WT=['keruh kecokelatan','agak keruh','hampir jernih','jernih'],WC=['#b98a5a','#d2b48c','#e6dccb','#dff1ff'];
+async function bab2(){
+ hud(2,'Membuat Biodiesel','Buat biodiesel: 80% minyak jelantah + 20% larutan metoksida.');
+ await walk(SPOT);
+ await card('Bu Nurul','Inti percobaan kita adalah reaksi transesterifikasi: minyak bereaksi dengan alkohol (metanol) dengan bantuan katalis basa KOH.','<div class="card"><b>Trigliserida</b> (minyak) + 3 <b>Metanol</b> → 3 <b>Metil ester</b> (biodiesel) + <b>Gliserol</b><br><small>Katalis: KOH (basa kuat)</small></div>');
+ await card('Bu Nurul','Bahan dibagi dua bagian. Perhatikan perbedaan Formulasi 80% dan Formulasi 20% berikut.','<table class="cmp"><tr><th></th><th>Formulasi 80%</th><th>Formulasi 20%</th></tr><tr><td>Isi</td><td>Minyak jelantah 80 mL</td><td>Larutan metoksida: metanol 20 mL + KOH ±1 g</td></tr><tr><td>Peran</td><td>Bahan baku (trigliserida)</td><td>Pereaksi (metanol) dan katalis (KOH)</td></tr><tr><td>Sifat</td><td>Kental, kuning kecokelatan, relatif aman</td><td>Mudah terbakar, beracun, dan korosif</td></tr><tr><td>Penanganan</td><td>Dipanaskan 55–60 °C</td><td>Dibuat segar di tempat berventilasi, langsung dipakai</td></tr></table>');
+ await talk('Bu Nurul','Perbandingan 80 : 20 setara sekitar 6 mol metanol untuk 1 mol minyak. Secara teori cukup 3 mol, tetapi kelebihan metanol mendorong reaksi menghasilkan lebih banyak biodiesel.');
+ say(P,'Langkah 1: tuang 80 mL minyak jelantah ke wadah reaksi.');await fetchItem(0);await release(0);await pourIn('#e8a33d',72);
+ await talk('Bu Nurul','Minyak sudah masuk, itulah 80% campuran. Panaskan dengan pemanas listrik, bukan api terbuka, sampai 55–60 °C. Terlalu dingin reaksi lambat, terlalu panas metanol menguap.');
+ for(;;){say(P,'Tekan tombol saat jarum berada di zona hijau (55–60 °C)!');const T=await heatGame();
+  if(T>=55&&T<=60){addp(3);await talk('Bu Nurul',`Tepat sekali, ${P}! Suhu ${T.toFixed(0)} °C menjaga reaksi cepat tanpa membuat metanol mendidih (titik didihnya sekitar 65 °C).`);break}
+  miss++;await talk('Bu Nurul',T<55?'Masih terlalu dingin, reaksinya nanti lambat. Coba lagi!':'Terlalu panas! Metanol bisa menguap dan terbakar. Coba lagi dengan lebih teliti!')}
+ await talk('Bu Nurul','Sekarang Formulasi 20%: larutan metoksida. Ini bagian paling berbahaya, jadi kerjakan dengan ekstra hati-hati.');
+ await choose('Bu Nurul','Di mana metanol dan KOH sebaiknya dicampur?',[{t:'Di dekat kompor yang menyala',fb:'Salah! Uap metanol mudah menyala.'},{t:'Di tempat berventilasi baik atau lemari asam',ok:1,fb:'Tepat! Ventilasi mengurangi uap beracun dan risiko kebakaran.'},{t:'Di ruangan tertutup tanpa ventilasi',fb:'Kurang tepat. Uap metanol akan menumpuk dan terhirup.'}]);
+ $('#gm').style.display='';say(P,'Tuang 20 mL metanol ke gelas kecil.');await fetchItem(1);await release(1);await tw(900,e=>setGM(26*e,'#cfeaff'));
+ say(P,'Tambahkan sekitar 1 gram KOH.');await fetchItem(2);await release(2);
+ $('#spk').innerHTML='<circle cx="-6" cy="-24" r="2.4"/><circle cx="2" cy="-18" r="2.4"/><circle cx="7" cy="-26" r="2.4"/><circle cx="-1" cy="-10" r="2.4"/>';
+ say(P,'Aduk sampai KOH larut sempurna! Isi bilah sampai penuh.');await stirGame(9);$('#spk').innerHTML='';setGM(26,'#e3f3ff');
+ await talk('Bu Nurul','KOH larut dan bereaksi dengan metanol menjadi kalium metoksida. Inilah katalis aktif yang memulai transesterifikasi.');
+ await choose('Bu Nurul','Mengapa metanol dibuat berlebih dibandingkan kebutuhan teori?',[{t:'Agar warnanya lebih jernih',fb:'Bukan karena warna.'},{t:'Agar reaksi bergeser ke arah biodiesel dan hasilnya lebih banyak',ok:1,fb:'Betul! Reaksi ini bolak-balik, jadi kelebihan metanol menggesernya ke arah produk.'},{t:'Agar minyak cepat dingin',fb:'Bukan itu, metanol tidak dipakai untuk mendinginkan.'}]);
+ say(P,'Tuang larutan metoksida (20%) ke dalam minyak panas.');
+ const sh=(async()=>{await sleep(450);await tw(1100,e=>setGM(26*(1-e)))})();await Promise.all([pourIn('#bfe3ff',18),sh]);$('#gm').style.display='none';
+ await talk('Bu Nurul','Lihat proporsinya: lapisan minyak (80%) jauh lebih tebal daripada metoksida (20%). Sekarang aduk agar keduanya bereaksi. Sebenarnya butuh sekitar 60 menit, tapi kita percepat!');
+ say(P,'Aduk terus agar reaksi berjalan!');await stirGame(6);L=[{c:'#cf8a2e',h:90}];draw();$('#tmp').textContent='';await cheer();
+ await talk('Bu Nurul','Campuran berubah menjadi cokelat keruh. Itu tanda reaksi berjalan. Sekarang diamkan agar lapisan terpisah.');
+ await btn('Diamkan 8 jam (dipercepat) ⏳');L=[{c:'#6b3f1f',h:0},{c:BIO,h:90}];await tw(2500,e=>{L[0].h=18*e;L[1].h=90-18*e;draw()});
+ await talk('Bu Nurul','Biodiesel (massa jenis ±0,88 g/mL) lebih ringan, jadi di atas. Gliserol (±1,26 g/mL) lebih berat, jadi mengendap di bawah.');
+ await btn('Buka keran dan alirkan gliserol 🚰');await tw(1500,e=>{L[0].h=18*(1-e);draw()});L=[{c:BIO,h:72}];draw();addp(2);
+ await talk('Bu Nurul','Gliserol bukan limbah biasa. Hasil samping ini bisa diolah menjadi sabun dan kosmetik.');
+ await talk('Bu Nurul','Biodiesel mentah masih mengandung sisa KOH, metanol, dan sabun. Karena itu harus dicuci dengan air hangat (±50 °C). Cuci sampai air cucian jernih, jangan asal berhenti!');
+ L=[{c:'#dff1ff',h:0},{c:BIO,h:72}];await tw(700,e=>{L[0].h=18*e;draw()});w=0;
+ await new Promise(r=>{ui.innerHTML='';const info=document.createElement('p');info.style.margin='0 0 6px';ui.append(info);const fin=mk('Selesai mencuci ✔',()=>{ui.innerHTML='';r()});fin.disabled=true;
+  ui.append(mk('Cuci dengan air hangat 💧',async()=>{w++;L[0].c=WC[Math.min(w-1,3)];draw();info.textContent=`Pencucian ke-${w}: air cucian ${WT[Math.min(w-1,3)]}.`;fin.disabled=false;S.arm=-60;await cheer()}),fin)});
+ L=[{c:w>=3?'#f7cf5a':'#c98f3a',h:72}];draw();addp(2);
+ await talk('Bu Nurul',w>=3?`Kamu mencuci ${w} kali. Air cucian sudah ${WT[Math.min(w-1,3)]}. Setelah itu biodiesel dipanaskan sebentar agar sisa air menguap.`:`Kamu hanya mencuci ${w} kali. Hmm, air cucian masih ${WT[w-1]}. Semoga hasilnya tetap lolos uji… kita lihat nanti!`);
+}
+/* ---------- Bab 3 ---------- */
+async function bab3(){
+ hud(3,'Uji Laboratorium','Uji mutu biodiesel: kejernihan, massa jenis, pH, dan uji kocok.');
+ let q=w>=3,ok=[];
+ await talk('Bu Nurul','Biodiesel tidak boleh langsung dipakai. Kita uji dulu mutunya. Pakai sarung tangan saat memegang sampel, dan buang limbah ke wadah khusus, bukan ke wastafel.');
+ say('Bu Nurul','Uji 1: kejernihan dan warna. Sorot sampel dengan senter.');await btn('Sorot dengan senter 🔦');
+ ui.innerHTML=`<div class="sw" style="background:${q?'#f7d96a':'#b98a5a'}"></div>`;ok.push(q);
+ await card('Bu Nurul',q?'Kuning jernih dan tidak ada endapan. Bagus, tanda biodiesel bersih.':'Keruh dan ada butiran seperti sabun. Ini tanda pencucian kurang bersih.',ui.innerHTML);
+ say('Bu Nurul','Uji 2: massa jenis. Ambil 10 mL biodiesel dengan gelas ukur, lalu timbang.');await btn('Ambil 10 mL dan timbang ⚖️');
+ const m=q?'8,8':'9,1';
+ await choose('Bu Nurul',`Neraca menunjukkan ${m} g untuk 10 mL. Berapa massa jenisnya (ρ = massa ÷ volume)?`,[
+  {t:'0,88 g/mL',ok:q,fb:q?'Benar! 8,8 g ÷ 10 mL = 0,88 g/mL = 880 kg/m³.':'Belum tepat. Hitung lagi: 9,1 ÷ 10.'},
+  {t:'0,91 g/mL',ok:!q,fb:!q?'Benar! 9,1 g ÷ 10 mL = 0,91 g/mL = 910 kg/m³.':'Belum tepat. Hitung lagi: 8,8 ÷ 10.'},
+  {t:'88 g/mL',ok:false,fb:'Terlalu besar. Ingat, massa dibagi volume.'}]);
+ ok.push(q);await talk('Bu Nurul',q?'Standar SNI biodiesel: 850–890 kg/m³. Hasil kita 880, masuk standar! ✔':'Standar SNI biodiesel: 850–890 kg/m³. Hasil kita 910, terlalu tinggi karena masih ada sisa sabun dan air. ✘');
+ say('Bu Nurul','Uji 3: tingkat keasaman (pH). Celupkan kertas pH ke dalam sampel yang sudah dicampur sedikit air.');await btn('Celupkan kertas pH 🧻');
+ ok.push(q);await card('Bu Nurul',q?'Kertas pH berwarna hijau: pH sekitar 7 (netral). Tidak ada sisa KOH.':'Kertas pH berwarna biru keunguan: pH sekitar 10 (basa). Masih ada sisa KOH atau sabun yang bisa merusak mesin.',`<div class="sw" style="background:${q?'#8bd17c':'#6b6bd1'}"></div>`);
+ say('Bu Nurul','Uji 4: uji kocok. Campur 5 mL biodiesel dengan 5 mL air, lalu kocok.');await btn('Kocok tabung 🧪');
+ ok.push(q);await talk('Bu Nurul',q?'Cepat terpisah menjadi dua lapisan jernih. Artinya tidak ada sabun. ✔':'Berbusa, keruh, dan lama terpisah. Itu emulsi akibat sabun. ✘');
+ if(!q){await talk('Bu Nurul','Biodiesel kita belum lolos karena pencucian kurang dari 3 kali. Ayo cuci ulang!');await btn('Cuci ulang sampai jernih 💧');w=3;q=true;L=[{c:'#f7cf5a',h:72}];draw();await talk('Bu Nurul','Setelah dicuci ulang, semua uji lolos: jernih, 880 kg/m³, pH netral, dan tanpa sabun. Pelajaran: pencucian menentukan mutu!')}
+ else{addp(3);await talk('Bu Nurul',`Luar biasa, ${P}! Biodiesel buatanmu lolos semua uji: jernih, 880 kg/m³, pH netral, dan tanpa sabun.`)}
+ await cheer();
+}
+/* ---------- Bab 4 ---------- */
+const APP=[['🚌 Bus dan truk','Biodiesel dicampur dengan solar. Indonesia punya program campuran wajib seperti B30, B35, dan B40; angkanya menunjukkan persentase biodiesel dalam campuran. Mesin diesel umumnya bisa memakainya tanpa perubahan besar.'],
+['🔌 Genset desa dan sekolah','Genset diesel memberi listrik cadangan atau listrik di daerah terpencil. Biodiesel dari minyak jelantah setempat bisa mengurangi ketergantungan pada solar yang harus dikirim dari jauh.'],
+['🚜 Traktor dan kapal nelayan','Traktor, pompa irigasi, dan kapal nelayan bermesin diesel. Biodiesel membuat asap knalpot lebih bersih dan bahan bakarnya bisa dibuat dari hasil pertanian sendiri.'],
+['♻️ Daur ulang jelantah','Minyak jelantah warung dan rumah tangga sering dibuang ke saluran air sehingga mencemari lingkungan. Diolah menjadi biodiesel, limbah ini berubah menjadi energi, dan gliserolnya menjadi sabun.'],
+['🌱 Energi terbarukan','Biodiesel berasal dari tumbuhan dan limbah yang bisa dihasilkan lagi, tidak seperti minyak bumi yang akan habis. Emisi karbon bersihnya lebih rendah. Tantangannya: pasokan bahan baku, biaya produksi, dan mutu yang harus sesuai standar.']];
+async function bab4(){
+ hud(4,'Manfaat Biodiesel','Kunjungi 5 tempat dan pelajari manfaat biodiesel.');
+ await talk('Bu Nurul','Biodiesel buatanmu sudah siap! Tapi untuk apa sebenarnya biodiesel? Mari kita jelajahi peta manfaatnya.');
+ await new Promise(r=>{const seen=new Set();say(P,'Pilih tempat untuk dikunjungi. Kunjungi semuanya!');ui.innerHTML='';const o=document.createElement('div');o.className='opts';ui.append(o);
+  APP.forEach((a,i)=>o.append(mk(a[0],async function(){this.classList.add('ok');say('Bu Nurul',a[1]);seen.add(i);addp(1);cheer();
+   if(seen.size==5&&!$('#fin')){const f=mk('Selesaikan misi ✔',()=>{ui.innerHTML='';r()});f.id='fin';ui.append(f)}},'opt')))});
+}
+async function ending(){
+ hud(4,'Misi Selesai','Selamat, '+P+'!');const r=miss<=2?['Ahli Biodiesel','⭐⭐⭐']:miss<=6?['Calon Ahli Biodiesel','⭐⭐']:['Peneliti Muda','⭐'];
+ say('Bu Nurul',`Kamu berhasil, ${P}! Dari minyak jelantah, kini kita punya bahan bakar terbarukan.`);
+ ui.innerHTML=`<div class="cert"><b>SERTIFIKAT</b><br>${esc(P)} telah menyelesaikan Petualangan Biodiesel<br><big><b>${r[0]}</b></big><br>${r[1]} · Poin: ${pts} · Kesalahan: ${miss}</div>`;ui.append(mk('Main lagi 🔁',()=>location.reload()));
+ for(let i=0;i<4;i++){await cheer()}
+}
+const nm=$('#nm'),go=$('#go');
+nm.oninput=()=>{const v=nm.value.replace(/\s+/g,' ').trim();go.disabled=!v;if(v){P=v;setName(v)}};
+nm.onkeydown=e=>{if(e.key==='Enter'&&!go.disabled)go.click()};
+go.onclick=async()=>{P=nm.value.replace(/\s+/g,' ').trim();if(!P)return;setName(P);$('#title').style.display='none';await bab1();await bab2();await bab3();await bab4();await ending()};
+
+</script></body></html>
